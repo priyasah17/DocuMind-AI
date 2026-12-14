@@ -5,7 +5,7 @@ from langchain_community.vectorstores import FAISS
 from backend.services.vector_service import get_embeddings
 
 
-INDEX_DIR = Path(__file__).resolve().parents[2] / "data" / "indexes"
+from backend.config import INDEX_DIR
 
 
 def search_documents(

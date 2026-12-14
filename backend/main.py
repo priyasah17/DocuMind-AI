@@ -41,13 +41,7 @@ from backend.services.document_access import (
 # Paths and configuration
 # --------------------------------------------------
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-
-UPLOAD_DIR = BASE_DIR / "data" / "uploads"
-INDEX_DIR = BASE_DIR / "data" / "indexes"
-
-UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
-INDEX_DIR.mkdir(parents=True, exist_ok=True)
+from backend.config import UPLOAD_DIR, INDEX_DIR
 
 MAX_FILE_SIZE = 20 * 1024 * 1024  # 20 MB
 
