@@ -14,7 +14,7 @@ ENV_FILE = os.environ.get(
     os.path.join(PROJECT_ROOT, ".env")
 )
 
-load_dotenv(ENV_FILE)
+load_dotenv(ENV_FILE, override=False)
 
 api_key = os.getenv("GROQ_API_KEY")
 
