@@ -18,7 +18,10 @@ from pydantic import BaseModel
 
 from backend.services.pdf_service import extract_text_from_pdf
 from backend.services.chunk_service import chunk_pages
-from backend.services.vector_service import create_vector_store
+from backend.services.vector_service import (
+    create_and_save_vector_store,
+    embed_query,
+)
 from backend.services.search_service import search_documents
 from backend.services.llm_service import generate_answer
 
@@ -246,6 +249,7 @@ def search_one_document(
     query: str,
     k: int,
     session_id: str,
+    query_vector=None,
 ):
     """Search only documents owned by the current visitor."""
 
@@ -269,6 +273,7 @@ def search_one_document(
         document_id=document_id,
         query=query,
         k=k,
+        query_vector=query_vector,
     )
 
 
@@ -363,69 +368,73 @@ async def upload_documents(
                     detail="Only PDF files are allowed.",
                 )
 
-            pdf_bytes = await file.read()
+            # Stream the upload to disk in small pieces instead of
+            # holding the whole PDF (plus copies) in memory.
+            total_bytes = 0
+            with pdf_path.open("wb") as output:
+                while True:
+                    chunk = await file.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    total_bytes += len(chunk)
+                    if total_bytes > MAX_FILE_SIZE:
+                        raise HTTPException(
+                            status_code=413,
+                            detail="PDF exceeds the 20 MB limit.",
+                        )
+                    output.write(chunk)
 
-            if not pdf_bytes:
+            if total_bytes == 0:
                 raise HTTPException(
                     status_code=400,
                     detail="The uploaded PDF is empty.",
                 )
 
-            if len(pdf_bytes) > MAX_FILE_SIZE:
-                raise HTTPException(
-                    status_code=413,
-                    detail="PDF exceeds the 20 MB limit.",
+            # Validate and process off the event loop: extraction,
+            # chunking and embedding are CPU-heavy and would otherwise
+            # block health checks and other requests.
+            def process_pdf():
+                try:
+                    with pymupdf.open(str(pdf_path)) as pdf:
+                        page_count = len(pdf)
+                except Exception:
+                    raise HTTPException(
+                        status_code=400,
+                        detail="The uploaded file is not a readable PDF.",
+                    ) from None
+
+                if page_count == 0:
+                    raise HTTPException(
+                        status_code=400,
+                        detail="The PDF contains no pages.",
+                    )
+
+                pages = extract_text_from_pdf(str(pdf_path))
+
+                if not pages:
+                    raise HTTPException(
+                        status_code=400,
+                        detail="No text could be extracted from the PDF.",
+                    )
+
+                chunks = chunk_pages(
+                    pages,
+                    filename=file.filename,
+                    document_id=document_id,
                 )
 
-            # Validate the PDF.
-            try:
-                with pymupdf.open(
-                    stream=pdf_bytes,
-                    filetype="pdf",
-                ) as pdf:
-                    page_count = len(pdf)
+                if not chunks:
+                    raise HTTPException(
+                        status_code=400,
+                        detail="No text chunks could be created.",
+                    )
 
-            except Exception:
-                raise HTTPException(
-                    status_code=400,
-                    detail="The uploaded file is not a readable PDF.",
-                ) from None
+                create_and_save_vector_store(chunks, str(index_path))
+                return page_count, pages, len(chunks)
 
-            if page_count == 0:
-                raise HTTPException(
-                    status_code=400,
-                    detail="The PDF contains no pages.",
-                )
-
-            # Save the PDF.
-            pdf_path.write_bytes(pdf_bytes)
-
-            # Extract text.
-            pages = extract_text_from_pdf(str(pdf_path))
-
-            if not pages:
-                raise HTTPException(
-                    status_code=400,
-                    detail="No text could be extracted from the PDF.",
-                )
-
-            # Create chunks.
-            chunks = chunk_pages(
-                pages,
-                filename=file.filename,
-                document_id=document_id,
+            page_count, pages, chunk_count = await asyncio.to_thread(
+                process_pdf
             )
-
-            if not chunks:
-                raise HTTPException(
-                    status_code=400,
-                    detail="No text chunks could be created.",
-                )
-
-            # Create and save FAISS index.
-            vector_store = create_vector_store(chunks)
-
-            vector_store.save_local(str(index_path))
 
             # Register document ownership.
             register_document(
@@ -450,7 +459,7 @@ async def upload_documents(
                     "filename": file.filename,
                     "page_count": page_count,
                     "pages_with_text": pages_with_text,
-                    "chunk_count": len(chunks),
+                    "chunk_count": chunk_count,
                     "status": "processed",
                 }
             )
@@ -643,6 +652,10 @@ def ask_multiple_documents(
 
     document_ids = list(dict.fromkeys(request.document_ids))
 
+    # Embed the question once and reuse it for every document, instead of
+    # re-running (and previously reloading) the model per document.
+    query_vector = embed_query(request.query)
+
     all_results = []
 
     for document_id in document_ids:
@@ -651,6 +664,7 @@ def ask_multiple_documents(
             query=request.query,
             k=request.k,
             session_id=session_id,
+            query_vector=query_vector,
         )
 
         for result in results:

@@ -1,4 +1,3 @@
-
 services:
   # FastAPI backend
   - type: web
@@ -12,6 +11,17 @@ services:
         sync: false
       - key: DOCUMIND_DATA_DIR
         value: /tmp/documind-data
+      - key: DOCUMIND_SESSION_SECRET
+        generateValue: true
+      # Small thread pools / malloc arenas for the 512 MB free instance.
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"
+      - key: MKL_NUM_THREADS
+        value: "1"
+      - key: MALLOC_ARENA_MAX
+        value: "2"
 
   # Streamlit frontend
   - type: web
@@ -22,4 +32,4 @@ services:
     startCommand: streamlit run app.py --server.address 0.0.0.0 --server.port $PORT --server.headless true
     envVars:
       - key: BACKEND_URL
-        value: https://documind-ai-backend.onrender.com
+        value: https://documind-ai-backend-oqxb.onrender.com

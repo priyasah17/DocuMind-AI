@@ -1,40 +1,62 @@
+"""Split page text into overlapping chunks without LangChain."""
 
-from langchain_text_splitters import RecursiveCharacterTextSplitter
+CHUNK_SIZE = 800
+CHUNK_OVERLAP = 150
+SEPARATORS = ["\n\n", "\n", " "]
 
 
-def chunk_pages(
-    pages: list[dict],
-    filename: str,
-    document_id: str,
-) -> list[dict]:
+def _split_text(text, chunk_size=CHUNK_SIZE, chunk_overlap=CHUNK_OVERLAP):
+    """Split text into chunks of at most ``chunk_size`` characters.
+
+    Prefers breaking on paragraph, line, then word boundaries, and carries
+    ``chunk_overlap`` characters into the next chunk for context.
+    """
+    text = text.strip()
+    if len(text) <= chunk_size:
+        return [text] if text else []
+
+    chunks = []
+    start = 0
+    while start < len(text):
+        end = min(start + chunk_size, len(text))
+        if end < len(text):
+            # Back up to the nicest separator in the second half of the
+            # window so chunks stay reasonably full.
+            window = text[start:end]
+            cut = -1
+            for separator in SEPARATORS:
+                position = window.rfind(separator, chunk_size // 2)
+                if position > cut:
+                    cut = position
+            if cut > 0:
+                end = start + cut
+        piece = text[start:end].strip()
+        if piece:
+            chunks.append(piece)
+        if end >= len(text):
+            break
+        start = max(end - chunk_overlap, start + 1)
+        # Skip whitespace at the new start so overlap begins on a word.
+        while start < len(text) and text[start].isspace():
+            start += 1
+    return chunks
+
+
+def chunk_pages(pages, filename, document_id):
     """
     Split extracted PDF page text into smaller chunks.
     Supports page dictionaries containing either 'content' or 'text'.
     """
-
     if not pages:
         return []
 
-    text_splitter = RecursiveCharacterTextSplitter(
-        chunk_size=800,
-        chunk_overlap=150,
-        separators=["\n\n", "\n", " ", ""],
-    )
-
     chunks = []
-
     for page in pages:
         page_number = page.get("page_number", 1)
-
-        # pdf_service.py returns 'content', but support 'text' too.
         page_text = page.get("content") or page.get("text") or ""
-
         if not isinstance(page_text, str) or not page_text.strip():
             continue
-
-        text_parts = text_splitter.split_text(page_text.strip())
-
-        for part in text_parts:
+        for part in _split_text(page_text):
             chunks.append(
                 {
                     "text": part,
@@ -43,5 +65,4 @@ def chunk_pages(
                     "page_number": page_number,
                 }
             )
-
     return chunks

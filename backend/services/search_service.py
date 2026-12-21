@@ -1,42 +1,25 @@
+"""Document search reusing the shared embedding model.
 
-from pathlib import Path
-
-from langchain_community.vectorstores import FAISS
-from backend.services.vector_service import get_embeddings
-
+The query is embedded once, even when searching several documents, instead
+of reloading the embedding model for every document (the old behaviour,
+which OOM-killed the 512 MB free instance).
+"""
 
 from backend.config import INDEX_DIR
+from backend.services.vector_service import embed_query, search_index
 
 
-def search_documents(
-    document_id: str,
-    query: str,
-    k: int = 3,
-) -> list[dict]:
-    """Find relevant chunks using the same FastEmbed model."""
+def search_documents(document_id, query=None, k=3, query_vector=None):
+    """Find relevant chunks in one document's index.
 
+    Pass ``query_vector`` (from ``embed_query``) to reuse a query embedding
+    across multiple documents; otherwise ``query`` is embedded here.
+    """
     index_path = INDEX_DIR / document_id
-
     if not index_path.is_dir():
         raise FileNotFoundError("No index found for this document.")
 
-    vector_store = FAISS.load_local(
-        str(index_path),
-        get_embeddings(),
-        allow_dangerous_deserialization=True,
-    )
+    if query_vector is None:
+        query_vector = embed_query(query)
 
-    results = vector_store.similarity_search_with_score(
-        query,
-        k=k,
-    )
-
-    return [
-        {
-            "text": doc.page_content,
-            "filename": doc.metadata.get("filename"),
-            "page_number": doc.metadata.get("page_number"),
-            "score": float(score),
-        }
-        for doc, score in results
-    ]
+    return search_index(str(index_path), query_vector, k=k)

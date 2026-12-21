@@ -1,0 +1,14 @@
+# Backend-only dependencies for the Render free (512 MB) instance.
+# Deliberately excludes streamlit, langchain, langchain-community and
+# sentence-transformers (which pulls in PyTorch): the backend uses
+# fastembed + faiss directly and loads the embedding model once.
+fastapi==0.115.12
+uvicorn
+python-multipart
+pymupdf
+faiss-cpu
+fastembed==0.9.1
+groq
+python-dotenv
+pytesseract
+Pillow
