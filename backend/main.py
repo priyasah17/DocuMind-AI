@@ -23,7 +23,10 @@ from backend.services.vector_service import (
     embed_query,
 )
 from backend.services.search_service import search_documents
-from backend.services.llm_service import generate_answer
+from backend.services.llm_service import (
+    AnswerGenerationError,
+    generate_answer,
+)
 
 from backend.services.session_service import (
     create_session_token,
@@ -620,10 +623,13 @@ def ask_question(
 
     context = build_context(results)
 
-    answer = generate_answer(
-        question=request.query,
-        context=context,
-    )
+    try:
+        answer = generate_answer(
+            question=request.query,
+            context=context,
+        )
+    except AnswerGenerationError as error:
+        raise HTTPException(status_code=502, detail=str(error)) from None
 
     return {
         "document_id": request.document_id,
@@ -690,10 +696,13 @@ def ask_multiple_documents(
 
     context = build_context(all_results)
 
-    answer = generate_answer(
-        question=request.query,
-        context=context,
-    )
+    try:
+        answer = generate_answer(
+            question=request.query,
+            context=context,
+        )
+    except AnswerGenerationError as error:
+        raise HTTPException(status_code=502, detail=str(error)) from None
 
     return {
         "question": request.query,
