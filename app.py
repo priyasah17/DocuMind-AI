@@ -28,18 +28,18 @@ st.markdown("""
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
 
 :root {
-    --bg: #0b0e17;
-    --panel: #141827;
-    --border: #293148;
-    --text: #f5f6ff;
-    --muted: #9ca8c0;
-    --accent: #8b5cf6;
+    --bg: #f7fbff;
+    --panel: #ffffff;
+    --border: #cfe3f5;
+    --text: #073b5c;
+    --muted: #4a6b84;
+    --accent: #0284c7;
 }
 
 .stApp {
     background:
-        radial-gradient(ellipse at 10% 0%, #30205a55, transparent 35%),
-        radial-gradient(ellipse at 90% 10%, #252d6750, transparent 30%),
+        radial-gradient(ellipse at 10% 0%, #bae6fd88, transparent 35%),
+        radial-gradient(ellipse at 90% 10%, #a5f3fc66, transparent 30%),
         var(--bg);
     color: var(--text);
     font-family: 'DM Sans', sans-serif;
@@ -52,7 +52,7 @@ st.markdown("""
 }
 
 [data-testid="stSidebar"] {
-    background: #101522;
+    background: linear-gradient(180deg,#e0f2fe,#f7fbff);
     border-right: 1px solid var(--border);
 }
 
@@ -67,7 +67,7 @@ h1, h2, h3 {
 }
 
 p, label {
-    color: #c3cbe0;
+    color: #234e6b;
 }
 
 [data-testid="stCaptionContainer"] {
@@ -76,14 +76,14 @@ p, label {
 
 .hero {
     padding: 2.4rem;
-    border: 1px solid #42376c;
+    border: 1px solid #7dd3fc;
     border-radius: 24px;
-    background: linear-gradient(120deg, #6d28d933, #312e8140, #171b2e);
+    background: linear-gradient(120deg,#0369a1,#0284c7 55%,#38bdf8);
     margin-bottom: 1.5rem;
 }
 
 .kicker {
-    color: #bba9ff;
+    color: #e0f2fe;
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 2px;
@@ -91,6 +91,7 @@ p, label {
 }
 
 .hero h1 {
+    color: #ffffff !important;
     font-size: clamp(32px, 5vw, 52px);
     font-weight: 800;
     line-height: 1.12;
@@ -100,11 +101,11 @@ p, label {
 .hero p {
     font-size: 16px;
     max-width: 700px;
-    color: #b8c1d8;
+    color: #eaf6ff;
 }
 
 .metric {
-    background: linear-gradient(145deg, #191f32, #121725);
+    background: linear-gradient(145deg,#ffffff,#eef7ff);
     border: 1px solid var(--border);
     border-radius: 17px;
     padding: 20px;
@@ -112,7 +113,7 @@ p, label {
 }
 
 .metric-label {
-    color: #9ca8c0;
+    color: #4a6b84;
     font-size: 13px;
 }
 
@@ -120,12 +121,12 @@ p, label {
     font-family: 'Manrope', sans-serif;
     font-size: 29px;
     font-weight: 800;
-    color: white;
+    color: #0369a1;
     margin-top: 8px;
 }
 
 .panel {
-    background: #141a2a;
+    background: #ffffff;
     border: 1px solid var(--border);
     border-radius: 18px;
     padding: 20px;
@@ -133,7 +134,7 @@ p, label {
 }
 
 .section-label {
-    color: #a78bfa;
+    color: #0284c7;
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 2px;
@@ -141,67 +142,68 @@ p, label {
 }
 
 .stButton > button {
-    border: 1px solid #39415b;
-    background: #1b2235;
-    color: white;
+    border: 1px solid #bae6fd;
+    background: #e0f2fe;
+    color: #075985;
     border-radius: 11px;
     min-height: 43px;
     font-weight: 600;
 }
 
 .stButton > button:hover {
-    border-color: #a78bfa;
-    color: white;
-    background: #292344;
+    border-color: #0284c7;
+    color: #075985;
+    background: #bae6fd;
 }
 
 .stButton > button[kind="primary"] {
-    background: linear-gradient(120deg, #7c3aed, #6366f1);
+    background: linear-gradient(120deg,#0369a1,#0ea5e9);
     border: none;
+    color: #ffffff !important;
 }
 
 .stTextInput input,
 .stTextArea textarea {
-    background: #171d2d;
-    color: white;
-    border: 1px solid #38415a;
+    background: #ffffff;
+    color: #073b5c;
+    border: 1px solid #bae6fd;
     border-radius: 10px;
 }
 
 [data-baseweb="select"] > div {
-    background: #171d2d;
-    border-color: #38415a;
+    background: #ffffff;
+    border-color: #bae6fd;
 }
 
 [data-testid="stFileUploader"] {
-    background: #171d2d;
-    border: 1px dashed #7663bd;
+    background: #ffffff;
+    border: 1px dashed #38bdf8;
     border-radius: 15px;
     padding: 12px;
 }
 
 [data-testid="stChatMessage"] {
-    background: #171d2d;
+    background: #ffffff;
     border: 1px solid var(--border);
     border-radius: 15px;
     padding: 15px;
 }
 
 [data-testid="stChatInput"] {
-    background: #171d2d;
-    border: 1px solid #514477;
+    background: #ffffff;
+    border: 1px solid #7dd3fc;
     border-radius: 13px;
 }
 
 [data-testid="stExpander"] {
-    background: #141a2a;
+    background: #ffffff;
     border: 1px solid var(--border);
     border-radius: 12px;
 }
 
 .footer {
     text-align: center;
-    color: #77839d;
+    color: #5b7d96;
     font-size: 12px;
     padding: 25px 0 5px;
 }
@@ -215,6 +217,12 @@ p, label {
         padding: 1.4rem;
     }
 }
+
+    [data-testid="stSidebar"] p, [data-testid="stSidebar"] label, [data-testid="stSidebar"] span { color: #073b5c !important; }
+    [data-baseweb="select"] span, [data-baseweb="menu"] li, [data-baseweb="popover"] li { color: #073b5c !important; background: #ffffff; }
+    [data-testid="stFileUploader"] section { background: #f0f9ff; color: #073b5c; }
+    [data-testid="stChatInput"] textarea { background: #ffffff; color: #073b5c; }
+    ::placeholder { color: #6b8aa3 !important; opacity: 1; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -420,10 +428,10 @@ with st.sidebar:
         """
         <div style="padding:10px 0 20px;">
             <div style="font-size:29px;">📚</div>
-            <div style="font-size:23px;font-weight:800;color:white;">
+            <div style="font-size:23px;font-weight:800;color:#073b5c;">
                 DocuMind AI
             </div>
-            <div style="font-size:12px;color:#9ca8c0;">
+            <div style="font-size:12px;color:#4a6b84;">
                 Intelligent Document Workspace
             </div>
         </div>
