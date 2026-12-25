@@ -11,6 +11,10 @@ def _split_text(text, chunk_size=CHUNK_SIZE, chunk_overlap=CHUNK_OVERLAP):
     Prefers breaking on paragraph, line, then word boundaries, and carries
     ``chunk_overlap`` characters into the next chunk for context.
     """
+    if chunk_size <= 0:
+        raise ValueError("chunk_size must be positive")
+    if not 0 <= chunk_overlap < chunk_size:
+        raise ValueError("chunk_overlap must be smaller than chunk_size")
     text = text.strip()
     if len(text) <= chunk_size:
         return [text] if text else []
@@ -52,6 +56,8 @@ def chunk_pages(pages, filename, document_id):
 
     chunks = []
     for page in pages:
+        if not isinstance(page, dict):
+            continue
         page_number = page.get("page_number", 1)
         page_text = page.get("content") or page.get("text") or ""
         if not isinstance(page_text, str) or not page_text.strip():

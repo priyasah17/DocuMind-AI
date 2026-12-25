@@ -1,5 +1,7 @@
 # DocuMind AI
 
+![Python](https://img.shields.io/badge/Python-3.12-blue) ![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688) ![Streamlit](https://img.shields.io/badge/Streamlit-frontend-FF4B4B)
+
 Multi-document intelligence system: upload PDFs and ask questions across
 them, with answers grounded in the document text (RAG).
 

@@ -1,38 +1,32 @@
-.venv/
-venv/
+# Python
 __pycache__/
 *.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Secrets
 .env
 .streamlit/secrets.toml
-data/uploads/*
-data/indexes/*
 
 # Local data and uploaded documents
 data/
 
-# Desktop packaging files
+# Desktop packaging
 build/
 dist/
 build_packages/
 *.spec
 
-# Logs and backup files
+# Logs and backups
 *.log
 *.backup
 *.backup-*
 *.backup*
 
-# Local data and uploaded documents
-data/
-
-# Desktop packaging files
-build/
-dist/
-build_packages/
-*.spec
-
-# Logs and backup files
-*.log
-*.backup
-*.backup-*
-*.backup*
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
