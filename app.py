@@ -474,6 +474,7 @@ with st.sidebar:
     st.success("Private session active")
 
     st.caption(f"{len(documents)} PDF(s) in your library")
+    st.caption("Created by Priya Sah")
 
     st.divider()
 
